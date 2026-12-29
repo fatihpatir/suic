@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#0b1220">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,7 +25,7 @@
       --ok: #22c55e;
       --line: #243850;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     [hidden] { display: none !important; }
     :root[data-theme="light"] {
       --bg: #eef2f7;
@@ -179,9 +179,9 @@
   <section class="card">
     <h2>Su ekle</h2>
     <div class="grid">
-      <button class="primary" data-add="200">+200 ml<svg class="addicon" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M2 1h10v3c0 4-2.5 6-5 6S2 8 2 4z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><small><br>1 bardak</small></button>
-      <button class="primary" data-add="500">+500 ml<svg class="addicon" width="14" height="24" viewBox="0 0 14 24" aria-hidden="true"><rect x="5" y="1" width="4" height="22" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><small><br>küçük su şişesi</small></button>
-      <button class="primary" data-add="1000">+1000 ml<svg class="addicon" width="14" height="30" viewBox="0 0 14 30" aria-hidden="true"><rect x="5" y="1" width="4" height="28" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><small><br>1 lt</small></button>
+      <button class="primary" data-add="200">+200 ml<small><br>1 bardak</small></button>
+      <button class="primary" data-add="500">+500 ml<small><br>küçük su şişesi</small></button>
+      <button class="primary" data-add="1000">+1000 ml<small><br>1 lt</small></button>
     </div>
     <div class="row">
       <input type="number" id="customMl" min="1" max="2000" placeholder="Özel miktar (ml)">
