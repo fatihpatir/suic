@@ -27,9 +27,12 @@ jobs:
             '{
               app_id: $app_id,
               target_channel: "push",
-              included_segments: ["Subscribed Users"],
-              headings: {tr: "💧 Su İç"},
-              contents: {tr: "💧 Su iç! Bir bardak su içme zamanı geldi."}
+              included_segments: ["Total Users"],
+              headings: {tr: "💧 Su İç", en: "💧 Drink water"},
+              contents: {
+                tr: "💧 Su iç! Bir bardak su içme zamanı geldi.",
+                en: "💧 Drink water! Time for a glass of water."
+              }
             }')
           curl -fsS -X POST "https://api.onesignal.com/notifications" \
             -H "Content-Type: application/json; charset=utf-8" \
