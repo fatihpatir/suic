@@ -323,7 +323,7 @@
   function updateSoundBtn() {
     $("soundBtn").textContent = soundOn ? "🔊 Ses açık" : "🔇 Sessiz";
   }
-  function playDrop(delay = 0) {
+  function playDrop(delay = 0, vol = 1) {
     if (!soundOn) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -339,7 +339,7 @@
       osc.frequency.setValueAtTime(340, t0);
       osc.frequency.exponentialRampToValueAtTime(880, t0 + 0.095);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.32 * vol, t0 + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
       osc.connect(g).connect(audioCtx.destination);
       osc.start(t0);
@@ -352,7 +352,7 @@
       osc2.frequency.setValueAtTime(640, t0 + 0.045);
       osc2.frequency.exponentialRampToValueAtTime(1250, t0 + 0.115);
       g2.gain.setValueAtTime(0.0001, t0 + 0.045);
-      g2.gain.exponentialRampToValueAtTime(0.1, t0 + 0.055);
+      g2.gain.exponentialRampToValueAtTime(0.1 * vol, t0 + 0.055);
       g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
       osc2.connect(g2).connect(audioCtx.destination);
       osc2.start(t0 + 0.045);
@@ -368,7 +368,10 @@
     save();
     render();
     playDrop();
-    if (before < goal && before + ml >= goal) {
+    const after = before + ml;
+    // Bardağa dolan (toplam, 200 ml'lik adımlarla dengeli olan) anında daha güçlü ses
+    if (Math.floor(after / 200) > Math.floor(before / 200)) playDrop(0.12, 1.6);
+    if (before < goal && after >= goal) {
       playDrop(0.14);
       playDrop(0.28);
     }
