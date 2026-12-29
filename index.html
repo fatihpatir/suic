@@ -121,8 +121,10 @@
       transition: .25s; font-size: 14px; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    ol { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
-    li { margin: 4px 0; }
+    footer {
+      text-align: center; color: var(--muted); opacity: .65;
+      font-size: 12px; letter-spacing: .5px; margin: 22px 0 6px;
+    }
   </style>
 </head>
 <body>
@@ -175,6 +177,11 @@
       <button data-goal="1500">1500 ml</button>
       <button data-goal="2000">2000 ml</button>
       <button data-goal="2500">2500 ml</button>
+      <button data-goal="3000">3 L</button>
+    </div>
+    <div class="row">
+      <input type="number" id="customGoal" min="500" max="10000" step="50" placeholder="Kendi hedefin (ml)">
+      <button style="width:auto;padding:12px 18px" id="setCustomGoal">Ayarla</button>
     </div>
   </section>
 
@@ -202,16 +209,9 @@
     <div class="row">
       <a class="btn" href="suic-hatirlatici.ics" download="suic-hatirlatici.ics">📅 Takvime Ekle</a>
     </div>
-    <p class="hint">
-      Takvime Ekle: her gün 09:00–22:00 arası her saat "💧 Su iç" alarmı kurar, internetsiz çalışır.<br>
-      Bildirimleri Aç: iPhone ve Android'e gerçek anlık bildirim gönderir (öğretmen OneSignal kurulumundan sonra).
-    </p>
-    <ol>
-      <li>iPhone: Paylaş → Ana Ekrana Ekle → ikonu aç → Bildirimleri Aç → İzin ver</li>
-      <li>Android: Chrome menüsü → Ana ekrana ekle → Bildirimleri Aç → İzin ver</li>
-      <li>Bildirimler kilit ekranında ve akıllı saatte görünür</li>
-    </ol>
   </section>
+
+  <footer>Fatih PATIR</footer>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -407,6 +407,17 @@
   });
   document.querySelectorAll("[data-goal]").forEach((b) =>
     b.addEventListener("click", () => { goal = Number(b.dataset.goal); save(); render(); }));
+  $("setCustomGoal").addEventListener("click", () => {
+    const v = Math.round(Number($("customGoal").value));
+    if (!v || v < 500 || v > 10000) { toast("500–10000 ml arası bir hedef yaz"); return; }
+    goal = v;
+    $("customGoal").value = "";
+    save(); render();
+    toast(`🎯 Hedef ${goal} ml oldu`);
+  });
+  $("customGoal").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("setCustomGoal").click();
+  });
 
   $("dateLabel").textContent = new Date().toLocaleDateString("tr-TR", {
     weekday: "long", day: "numeric", month: "long", year: "numeric"
