@@ -1,7 +1,7 @@
 // OneSignal Web Push (iOS Ana Ekrana Ekle + Android + masaüstü)
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = "suic-v5";
+const CACHE = "suic-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,6 +31,19 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (new URL(req.url).origin !== self.location.origin) return;
+
+  // Navigasyon (sayfa açılışı) isteklerinde ağa önce dene:
+  // yeni dağıtım gelince uygulama otomatik güncellenir, offline'da cache kullanılır.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req).then((resp) => {
+        const copy = resp.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
+        return resp;
+      }).catch(() => caches.match(req).then((c) => c || Response.error()))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((cached) =>
