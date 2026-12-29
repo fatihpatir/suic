@@ -1,0 +1,6 @@
+*.js text eol=lf
+*.html text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.webmanifest text eol=lf
+*.ics text eol=crlf
