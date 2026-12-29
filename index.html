@@ -294,9 +294,13 @@
   const basePath = location.pathname.replace(/[^/]*$/, "") || "/";
   const swPath = basePath.replace(/^\//, "") + "sw.js";
 
-  if (appId) {
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function (OneSignal) {
+  async function initOneSignal() {
+    if (!appId || osReady) return;
+    try {
+      const OneSignal = osInstance || await new Promise((resolve) => {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(resolve);
+      });
       osInstance = OneSignal;
       await OneSignal.init({
         appId,
@@ -309,8 +313,13 @@
       if (OneSignal.User && OneSignal.User.PushSubscription) {
         OneSignal.User.PushSubscription.addEventListener("change", updateNotifyStatus);
       }
-    });
+    } catch (err) {
+      console.error("OneSignal init:", err);
+      $("notifyStatus").textContent = "Bildirim servisi şu an hazır değil; biraz bekleyip 🔔 butonuna tekrar bas.";
+    }
   }
+
+  if (appId) initOneSignal();
 
   async function updateNotifyStatus() {
     if (!appId) {
@@ -338,7 +347,11 @@
       updateNotifyStatus();
       return;
     }
-    if (!osReady || !osInstance) { toast("Bildirim servisi henüz hazır değil, biraz bekleyip tekrar dene"); return; }
+    if (!osReady || !osInstance) {
+      toast("Bildirim servisi hazırlanıyor, tekrar deneniyor...");
+      await initOneSignal();
+      if (!osReady || !osInstance) { toast("Biraz bekleyip tekrar dene"); return; }
+    }
     if (!osInstance.Notifications.isPushSupported()) {
       toast(isIOS ? "Önce Ana Ekrana Ekle ve ikondan aç!" : "Bu tarayıcı bildirim desteklemiyor");
       updateNotifyStatus();
