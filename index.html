@@ -27,6 +27,18 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
+    :root[data-theme="light"] {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+    }
+    body[data-theme="light"] {
+      background: radial-gradient(1200px 600px at 50% -10%, #e2f2fd 0%, #eef2f7 60%);
+    }
+    body[data-theme="light"] .warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -160,8 +172,8 @@
     <h2>Su ekle</h2>
     <div class="grid">
       <button class="primary" data-add="200">+200 ml<small><br>1 bardak</small></button>
-      <button class="primary" data-add="250">+250 ml<small><br>çay bardağı</small></button>
-      <button class="primary" data-add="500">+500 ml<small><br>şişe</small></button>
+      <button class="primary" data-add="500">+500 ml<small><br>küçük su şişesi</small></button>
+      <button class="primary" data-add="1000">+1000 ml<small><br>1 lt</small></button>
     </div>
     <div class="row">
       <input type="number" id="customMl" min="1" max="2000" placeholder="Özel miktar (ml)">
@@ -182,6 +194,9 @@
     <div class="row">
       <input type="number" id="customGoal" min="500" max="10000" step="50" placeholder="Kendi hedefin (ml)">
       <button style="width:auto;padding:12px 18px" id="setCustomGoal">Ayarla</button>
+    </div>
+    <div class="row">
+      <button id="themeBtn">🌙 Koyu tema</button>
     </div>
   </section>
 
@@ -384,6 +399,16 @@
     if (soundOn) playDrop();
   });
   updateSoundBtn();
+  let theme = localStorage.getItem("suic.theme") || "dark";
+  document.documentElement.dataset.theme = theme;
+  document.body.dataset.theme = theme;
+  $("themeBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("suic.theme", theme);
+    document.documentElement.dataset.theme = theme;
+    document.body.dataset.theme = theme;
+    $("themeBtn").textContent = theme === "dark" ? "🌙 Koyu tema" : "☀️ Aydınlık tema";
+  });
 
   document.querySelectorAll("[data-add]").forEach((b) =>
     b.addEventListener("click", () => addWater(b.dataset.add)));
