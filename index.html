@@ -149,14 +149,16 @@
       text-align: center; color: var(--muted); opacity: .65;
       font-size: 12px; letter-spacing: .5px; margin: 22px 0 6px;
     }
-    details.more { margin-top: 14px; }
-    details.more > summary {
-      cursor: pointer; padding: 13px 10px; font-weight: 650; font-size: 16px;
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      list-style: none;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000;
     }
-    details.more > summary::-webkit-details-marker { display: none; }
-    details.more > *:not(summary) { margin-top: 14px; }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px; max-width: 520px;
+      width: 100%; max-height: 80vh; overflow-y: auto;
+    }
   </style>
 </head>
 <body>
@@ -166,7 +168,7 @@
     <div class="alt" id="dateLabel"></div>
     <div class="headerBtns">
       <button id="gearToggle" title="Ayarlar" class="gearBtn">⚙</button>
-      <a class="gearBtn" href="https://github.com/fatihpatir/suic#readme" target="_blank" rel="noopener" title="Kullanım kılavuzu">ℹ️</a>
+      <button id="infoToggle" title="Kullanım" class="gearBtn">ℹ️</button>
     </div>
   </header>
 
@@ -205,7 +207,8 @@
     </div>
   </section>
 
-  <div id="extraSections" hidden>
+  <div id="extraSections" class="modal-backdrop" hidden>
+    <div class="modal-card">
     <div class="row">
       <button id="soundBtn">🔊 Ses açık</button>
       <button id="undo">↩ Geri al</button>
@@ -251,6 +254,19 @@
       <a class="btn" href="suic-hatirlatici.ics" download="suic-hatirlatici.ics">📅 Takvime Ekle</a>
     </div>
   </section>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h2>📖 Uygulama kılavuzu</h2>
+      <p>Su içme uygulaması: günlük su takibi, saatlik hatırlatıcı (TRT 09:00–22:00) ve 7 günlük grafiği.</p>
+      <ul>
+        <li>+200 ml (1 bardak), +500 ml (küçük su şişesi), +1000 ml (1 lt) ile su ekle.</li>
+        <li>⚙ dişi (sağı üstte) tıklayınca ayarlar açılır; kapatınca ana ekrana dönülür.</li>
+        <li>ℹ️ butonu bu kılavuzu gösterir.</li>
+      </ul>
+    </div>
   </div>
 
   <footer>Fatih PATIR</footer>
@@ -438,6 +454,10 @@
   });
   $("gearToggle").addEventListener("click", () => {
     const el = $("extraSections");
+    if (el) el.hidden = !el.hidden;
+  });
+  $("infoToggle").addEventListener("click", () => {
+    const el = $("infoModal");
     if (el) el.hidden = !el.hidden;
   });
 
