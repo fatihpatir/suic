@@ -22,18 +22,34 @@ jobs:
             echo "OneSignal secrets henuz tanimli degil; gonderim atlandi."
             exit 0
           fi
+          TR_HOUR=$(( (10#$(date -u +%H) + 3) % 24 ))
+          case "$TR_HOUR" in
+            9)  MSG="Günaydın! Güne bir bardak suyla başla, vücudunu uyandır." ;;
+            10) MSG="Metabolizmanı canlandırmak için bir bardak su iyi gider." ;;
+            11) MSG="Odaklanmak için kısa bir mola: bir bardak su iç." ;;
+            12) MSG="Öğle vakti geldi. Yemekten önce bir bardak su içmeyi unutma." ;;
+            13) MSG="Cildin daha canlı görünsün diye su içmeyi ihmal etme." ;;
+            14) MSG="Öğleden sonra enerjini tazele: bir bardak su iç." ;;
+            15) MSG="Küçük bir ara ver, bir bardak suyla kendini yenile." ;;
+            16) MSG="Günün yorgunluğuna iyi gelir: bir bardak su iç." ;;
+            17) MSG="Akşama kadar enerjin düşmesin, suyun yanında olsun." ;;
+            18) MSG="Akşam saatinde de suyu unutma, vücudun sana teşekkür eder." ;;
+            19) MSG="Günün yoğunluğunu atmak için bir bardak su iç." ;;
+            20) MSG="Yatmadan önceye hafif bir mola: bir bardak su iç." ;;
+            21) MSG="Günü güzel kapat, bir bardak suyu kendine hediye et." ;;
+            22) MSG="Günün son bardağı: uyumadan önce suyunu tamamla." ;;
+            *)  MSG="Bir bardak su iç ve kendine küçük bir mola ver." ;;
+          esac
           payload=$(jq -n \
             --arg app_id "$APP_ID" \
+            --arg msg "$MSG" \
             '{
               app_id: $app_id,
               target_channel: "push",
               included_segments: ["Total Users"],
               url: "https://fatihpatir.github.io/suic/",
               headings: {tr: "💧 Su İçme Vakti", en: "💧 Time to Drink Water"},
-              contents: {
-                tr: "Bir bardak su iç ve kendine küçük bir mola ver.",
-                en: "Have a glass of water and take a small break."
-              }
+              contents: {tr: $msg, en: "Time for a glass of water."}
             }')
           curl -fsS -X POST "https://api.onesignal.com/notifications" \
             -H "Content-Type: application/json; charset=utf-8" \
