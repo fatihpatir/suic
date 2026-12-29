@@ -189,8 +189,10 @@
     </div>
   </section>
 
-  <details class="more">
-    <summary>🔧 Diğerler (hedef, grafik, hatırlatıcı, tema, ses)</summary>
+  <div class="row">
+      <button id="toggleSettings">⚙ Diğerler</button>
+  </div>
+  <div id="extraSections" hidden>
     <div class="row">
       <button id="soundBtn">🔊 Ses açık</button>
       <button id="undo">↩ Geri al</button>
@@ -236,7 +238,7 @@
       <a class="btn" href="suic-hatirlatici.ics" download="suic-hatirlatici.ics">📅 Takvime Ekle</a>
     </div>
   </section>
-  </details>
+  </div>
 
   <footer>Fatih PATIR</footer>
 </main>
@@ -420,6 +422,10 @@
     document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
     $("themeBtn").textContent = theme === "dark" ? "🌙 Koyu tema" : "☀️ Aydınlık tema";
+  });
+  $("toggleSettings").addEventListener("click", () => {
+    const el = $("extraSections");
+    if (el) el.hidden = !el.hidden;
   });
 
   document.querySelectorAll("[data-add]").forEach((b) =>
