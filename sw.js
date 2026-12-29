@@ -1,7 +1,7 @@
 // OneSignal Web Push (iOS Ana Ekrana Ekle + Android + masaüstü)
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = "suic-v2";
+const CACHE = "suic-v3";
 const ASSETS = [
   "./",
   "./index.html",
