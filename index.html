@@ -140,6 +140,7 @@
       <button style="width:auto;padding:12px 18px" id="addCustom">Ekle</button>
     </div>
     <div class="row">
+      <button id="soundBtn">🔊 Ses açık</button>
       <button id="undo">↩ Geri al</button>
       <button id="reset">Sıfırla</button>
     </div>
@@ -179,6 +180,7 @@
 <script>
   const LOG_KEY = "suic.log.v1";
   const GOAL_KEY = "suic.goal.v1";
+  const SOUND_KEY = "suic.sound.v1";
   const CIRC = 2 * Math.PI * 73;
 
   const $ = (id) => document.getElementById(id);
@@ -234,14 +236,70 @@
     $("undo").disabled = list.length === 0;
   }
 
+  // Su damlası sesi (Web Audio ile sentezlenir, dosya/İnternet gerekmez)
+  let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
+  let audioCtx = null;
+  function updateSoundBtn() {
+    $("soundBtn").textContent = soundOn ? "🔊 Ses açık" : "🔇 Sessiz";
+  }
+  function playDrop(delay = 0) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t0 = audioCtx.currentTime + delay;
+
+      // Ana damla: yükselen "plop"
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, t0);
+      osc.frequency.exponentialRampToValueAtTime(880, t0 + 0.095);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.2);
+
+      // Küçük ikinci kabarcık
+      const osc2 = audioCtx.createOscillator();
+      const g2 = audioCtx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(640, t0 + 0.045);
+      osc2.frequency.exponentialRampToValueAtTime(1250, t0 + 0.115);
+      g2.gain.setValueAtTime(0.0001, t0 + 0.045);
+      g2.gain.exponentialRampToValueAtTime(0.1, t0 + 0.055);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc2.connect(g2).connect(audioCtx.destination);
+      osc2.start(t0 + 0.045);
+      osc2.stop(t0 + 0.15);
+    } catch {}
+  }
+
   function addWater(ml) {
     ml = Math.round(Number(ml));
     if (!ml || ml < 1 || ml > 2000) { toast("1–2000 ml arası bir miktar yaz"); return; }
+    const before = entries().reduce((s, e) => s + e.ml, 0);
     entries().push({ ml, ts: Date.now() });
     save();
     render();
+    playDrop();
+    if (before < goal && before + ml >= goal) {
+      playDrop(0.14);
+      playDrop(0.28);
+    }
     toast(`💧 +${ml} ml eklendi`);
   }
+  $("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off");
+    updateSoundBtn();
+    if (soundOn) playDrop();
+  });
+  updateSoundBtn();
 
   document.querySelectorAll("[data-add]").forEach((b) =>
     b.addEventListener("click", () => addWater(b.dataset.add)));
