@@ -467,29 +467,18 @@
     const n = getName();
     const inp = $("nameInput"); if (inp && inp.value !== n) inp.value = n;
     const g = $("greeting"); if (g) g.textContent = n ? ("Merhaba, " + n) : "Merhaba";
-    const g2 = $("greetingSub"); if (g2) g2.textContent = n ? "Bug?nk? hedefin seni bekliyor." : "Ad?n? ayarlardan ekleyebilirsin.";
+    const g2 = $("greetingSub"); if (g2) g2.textContent = n ? "Bugünkü hedefin seni bekliyor." : "Adını ayarlardan ekleyebilirsin.";
   }
   function nextReminderText(){
     const now = new Date();
     const h = now.getHours();
     const m = now.getMinutes();
-    if (h < 9) return "Sonraki hat?rlatma: bug?n 09:00";
-    if (h > 22 || (h === 22 && m > 0)) return "Sonraki hat?rlatma: yar?n 09:00";
-    if (m === 0) return "Sonraki hat?rlatma: ?imdi (" + String(h).padStart(2,"0") + ":00)";
+    if (h < 9) return "Sonraki hatırlatma: bugün 09:00";
+    if (h > 22 || (h === 22 && m > 0)) return "Sonraki hatırlatma: yarın 09:00";
+    if (m === 0) return "Sonraki hatırlatma: şimdi (" + String(h).padStart(2,"0") + ":00)";
     const next = h + 1;
-    if (next > 22) return "Sonraki hat?rlatma: yar?n 09:00";
-    return "Sonraki hat?rlatma: " + String(next).padStart(2,"0") + ":00";
-  }
-  
-  function calcStreak(){
-    let streak = 0;
-    const d = new Date();
-    for(let i=0;i<365;i++){
-      const k = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate()-i));
-      const total = Array.isArray(logs[k]) ? logs[k].reduce((sum,e)=>sum+(e.ml||0),0) : 0;
-      if(total >= goal) streak++; else break;
-    }
-    return streak;
+    if (next > 22) return "Sonraki hatırlatma: yarın 09:00";
+    return "Sonraki hatırlatma: " + String(next).padStart(2,"0") + ":00";
   }
   function syncNextReminder(){ const t = nextReminderText(); const el=$("nextReminder"); if(el) el.textContent=t; const el2=$("nextReminderSettings"); if(el2) el2.textContent=t; }
 
