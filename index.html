@@ -145,7 +145,7 @@
     .add-btn {
       border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
       border-radius: 14px; padding: 16px 10px; font: inherit; cursor: pointer; text-align: center;
-      min-height: 84px;
+      min-height: 96px;
     }
     .add-btn:hover { border-color: #bfd2ea; background: #f3f8ff; }
     :root[data-theme="dark"] .add-btn:hover { background: #1c2b3f; }
@@ -314,9 +314,18 @@
         <h3>Hızlı ekle</h3>
         <p class="sub">Tek dokunuşla su kaydı</p>
         <div class="quick-grid">
-          <button class="add-btn primary" data-add="200"><strong>+200 ml</strong><span>1 bardak</span></button>
-          <button class="add-btn" data-add="500"><strong>+500 ml</strong><span>küçük şişe</span></button>
-          <button class="add-btn" data-add="1000"><strong>+1000 ml</strong><span>1 litre</span></button>
+          <button class="add-btn primary" data-add="200">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M7 4h10"/><path d="M8 4l1 16h6l1-16"/><path d="M9 9h6"/></svg>
+            <strong>+200 ml</strong><span>1 bardak</span>
+          </button>
+          <button class="add-btn" data-add="500">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M10 3h4"/><path d="M10 3v3l-2 2v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-2V3"/><path d="M9 12h6"/></svg>
+            <strong>+500 ml</strong><span>Küçük şişe</span>
+          </button>
+          <button class="add-btn" data-add="1000">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M9 2h6"/><path d="M9 2v2l-2 2v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6l-2-2V2"/><path d="M8 11h8"/><path d="M9 15h6"/></svg>
+            <strong>+1000 ml</strong><span>Büyük şişe</span>
+          </button>
         </div>
         <div class="custom-row">
           <input type="number" id="customMl" min="1" max="3000" placeholder="Özel miktar (ml) — örn. 750" inputmode="numeric">
