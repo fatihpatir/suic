@@ -600,7 +600,7 @@
           : "Bu tarayıcı web push desteklemiyor.";
       } else {
         $("notifyStatus").textContent = sub.optedIn
-          ? "✅ Bildirimler açık! 09:00–22:00 arası her saat '💧 Su iç' gelecek."
+          ? "✅ Bildirimler açık! Uygulama açıkken 09:00–22:00 arası her saat başı hatırlatılır. (Arka plan push zamanı OneSignal panelinden yönetilir.)"
           : "Bildirimler kapalı. Açmak için yukarıdaki butona dokun.";
       }
     } catch {}
@@ -638,6 +638,62 @@
       toast("İzin verilemedi: " + (err && err.message ? err.message : "bilinmeyen hata"));
     }
   });
+
+  // Yerel saatlik hatırlatıcı (uygulama açıkken): 09:00-22:00 her saat başı
+  const REMIND_START = 9;
+  const REMIND_END = 22;
+  const LAST_HOUR_KEY = "suic_last_notified_hour";
+
+  function hourStamp(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const h = String(d.getHours()).padStart(2, "0");
+    return `${y}-${m}-${day}-${h}`;
+  }
+
+  async function showLocalReminder() {
+    const title = "💧 Su içme zamanı!";
+    const body = "Bir bardak su iç. Küçük adım, büyük fayda.";
+    toast("💧 Su içme zamanı! Bir bardak su iç.");
+    const opts = { body, icon: "./icon-192.png", badge: "./icon-192.png", tag: "suic-hourly-" + hourStamp(), renotify: false };
+    try {
+      if ("serviceWorker" in navigator && "Notification" in window && Notification.permission === "granted") {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.showNotification) { await reg.showNotification(title, opts); return; }
+      }
+    } catch {}
+    try {
+      if ("Notification" in window && Notification.permission === "granted") new Notification(title, opts);
+    } catch {}
+  }
+
+  function maybeHourlyNotify() {
+    const now = new Date();
+    const h = now.getHours();
+    const min = now.getMinutes();
+    if (h < REMIND_START || h > REMIND_END) return;
+    if (min !== 0) return;
+    const stamp = hourStamp(now);
+    if (localStorage.getItem(LAST_HOUR_KEY) === stamp) return;
+    localStorage.setItem(LAST_HOUR_KEY, stamp);
+    showLocalReminder();
+  }
+
+  function scheduleHourlyTick() {
+    maybeHourlyNotify();
+    // 30 sn'de bir kontrol: saat başını kaçırmamak için.
+    setInterval(maybeHourlyNotify, 30000);
+    // Bir sonraki saat başına hizalı hassas tetik.
+    const now = new Date();
+    const msToNextHour = (60 - now.getMinutes()) * 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 1000;
+    setTimeout(() => {
+      maybeHourlyNotify();
+      setInterval(maybeHourlyNotify, 3600000);
+    }, Math.max(1000, msToNextHour));
+  }
+
+  scheduleHourlyTick();
 
   updateNotifyStatus();
 </script>
