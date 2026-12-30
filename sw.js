@@ -1,7 +1,7 @@
 ﻿// OneSignal Web Push (iOS Ana Ekrana Ekle + Android + masaÃ¼stÃ¼)
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = "suic-v13";
+const CACHE = "suic-v14";
 const ASSETS = [
   "./",
   "./index.html",
@@ -58,5 +58,6 @@ self.addEventListener("fetch", (event) => {
     )
   );
 });
+
 
 
