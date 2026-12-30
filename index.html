@@ -362,6 +362,11 @@
       ? "Son ekleme: " + new Date(list[list.length - 1].ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
       : "Henüz su eklenmedi";
     $("ring").style.strokeDashoffset = String(CIRC * (1 - pct / 100));
+    const goalLabel = $("goalLabel"); if (goalLabel) goalLabel.textContent = "Hedef " + goal + " ml";
+    const left = Math.max(0, goal - total);
+    try { const sb = $("streakBadge"); if (sb) sb.textContent = calcStreak() + " g?n seri"; } catch(e) {}
+    const leftB = $("leftBadge"); if (leftB) leftB.textContent = left > 0 ? (Math.ceil(left/200) + " bardak kald?") : "Tamamland?";
+    syncNextReminder();
 
     const dropCount = Math.max(8, Math.round(goal / 200));
     const full = Math.round(total / 200);
