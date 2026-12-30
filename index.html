@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Su İç — Günlük Su Takibi</title>
   <meta name="description" content="Günlük su içme takibi ve saatlik hatırlatma.">
-  <meta name="theme-color" content="#f7fbff" id="metaThemeColor">
+  <meta name="theme-color" content="#f4f8fc" id="metaThemeColor">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Su İç">
@@ -19,226 +19,93 @@
   <script src="./config.js"></script>
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
-    :root {
-      --bg: #f4f8fc;
-      --surface: #ffffff;
-      --surface-2: #f7fafe;
-      --text: #102033;
-      --muted: #6b7c8f;
-      --line: #dbe6f2;
-      --blue: #2f7df6;
-      --blue-dark: #1f66d1;
-      --blue-soft: #eaf2ff;
-      --mint: #1f9d7a;
-      --mint-soft: #eaf8f3;
-      --warn-bg: #fff8e8;
-      --warn-line: #f0dfad;
-      --warn-text: #6a5a1f;
-      --shadow: 0 8px 24px rgba(16,32,51,.06);
-      --radius: 18px;
-    }
-    :root[data-theme="dark"] {
-      --bg: #0f1722;
-      --surface: #151f2c;
-      --surface-2: #192536;
-      --text: #edf4ff;
-      --muted: #9aabbe;
-      --line: #26364a;
-      --blue: #5a9cff;
-      --blue-dark: #7bb0ff;
-      --blue-soft: #1a2c44;
-      --mint: #5fd0ad;
-      --mint-soft: #17342d;
-      --warn-bg: #2a2618;
-      --warn-line: #4a4224;
-      --warn-text: #eadfae;
-      --shadow: 0 8px 24px rgba(0,0,0,.2);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    [hidden] { display: none !important; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font: 14px/1.45 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    }
-    .app {
-      height: 100dvh;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
-      display: grid;
-      grid-template-rows: auto auto 1fr auto;
-      gap: 14px;
-    }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      min-height: 52px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .mark {
-      width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(180deg, #4f95ff, #2f7df6);
-      color: #fff; display: grid; place-items: center; font-size: 20px; flex: none;
-      box-shadow: 0 6px 14px rgba(47,125,246,.25);
-    }
-    .brand h1 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; gap: 8px; }
-    .icon-btn {
-      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--muted); display: grid; place-items: center;
-      cursor: pointer; padding: 0;
-    }
-    .icon-btn:hover { color: var(--text); border-color: #bfd2ea; }
-    .summary {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 12px;
-    }
-    .pill {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 14px; min-width: 0;
-    }
-    .pill .label { font-size: 11px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
-    .pill .value { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pill.accent .value { color: var(--blue); }
-    .main {
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1.1fr .9fr;
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-      box-shadow: var(--shadow); min-height: 0;
-    }
-    .progress-card {
-      padding: 22px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center;
-    }
-    .ring-wrap { position: relative; width: 240px; height: 240px; margin: 0 auto; }
-    .ring-wrap svg { transform: rotate(-90deg); display: block; width: 240px; height: 240px; }
-    .ring-bg { fill: none; stroke: #e8eff8; stroke-width: 14; }
-    :root[data-theme="dark"] .ring-bg { stroke: #223247; }
-    .ring-fg { fill: none; stroke: var(--blue); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
-    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .ring-center .pct { font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
-    .ring-center .ml { margin-top: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
-    .progress-info { min-width: 0; }
-    .greeting { font-size: 13px; color: var(--muted); margin: 0 0 4px; font-weight: 500; }
-    .progress-info h2 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
-    .progress-info .sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--text);
-    }
-    .badge.blue { background: var(--blue-soft); color: var(--blue-dark); border-color: transparent; }
-    .badge.green { background: var(--mint-soft); color: var(--mint); border-color: transparent; }
-    .next-reminder { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-    .next-reminder strong { color: var(--text); font-weight: 600; }
-    .drop { font-size: 16px; opacity: .22; filter: grayscale(1); transition: .2s; }
-    .drop.full { opacity: 1; filter: none; }
-    .action-card { padding: 22px; display: flex; flex-direction: column; }
-    .action-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
-    .action-card .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-    .add-btn {
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
-      border-radius: 14px; padding: 16px 10px; font: inherit; cursor: pointer; text-align: center;
-      min-height: 96px;
-    }
-    .add-btn:hover { border-color: #bfd2ea; background: #f3f8ff; }
-    :root[data-theme="dark"] .add-btn:hover { background: #1c2b3f; }
-    .add-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .add-btn.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
-    .add-btn strong { display: block; font-size: 18px; font-weight: 800; }
-    .add-btn span { display: block; margin-top: 4px; font-size: 12px; opacity: .85; }
-    .custom-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; }
-    input[type=number], input[type=text] {
-      width: 100%; min-width: 0; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--text); font: inherit;
-    }
-    input:focus { outline: 2px solid #d8e8ff; border-color: var(--blue); }
-    .btn {
-      border: 1px solid var(--line); background: var(--surface); color: var(--text);
-      border-radius: 12px; padding: 12px 16px; font: inherit; font-weight: 600; cursor: pointer;
-    }
-    .btn:hover { border-color: #bfd2ea; }
-    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn.primary:hover { background: var(--blue-dark); }
-    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .status-line { margin-top: auto; padding-top: 16px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
-    .footer-note { font-size: 12px; color: var(--muted); text-align: center; padding: 2px 0; }
-    .footer-note a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
-    .footer-note a:hover { color: var(--text); }
-
-    /* panels */
-    .overlay { position: fixed; inset: 0; background: rgba(16,32,51,.28); display: grid; place-items: center; padding: 20px; z-index: 100; }
-    :root[data-theme="dark"] .overlay { background: rgba(0,0,0,.45); }
-    .panel { width: min(760px, 100%); max-height: min(760px, calc(100dvh - 40px)); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 20px; }
-    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .panel-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .panel-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .close-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 18px; }
-    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .subcard { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    .subcard h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
-    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .mini-stats > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .mini-stats strong { display: block; font-size: 20px; font-weight: 800; color: var(--text); }
-    .mini-stats span { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); }
-    .bars { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
-    .bar-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
-    .bar-track { width: 100%; flex: 1; background: #edf3fa; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; }
-    :root[data-theme="dark"] .bar-track { background: #1a2636; }
-    .bar-fill { width: 100%; min-height: 2px; background: #9ec0fb; border-radius: 6px 6px 0 0; transition: height .3s ease; }
-    .bar-col.today .bar-fill { background: var(--blue); }
-    .bar-label { margin-top: 6px; font-size: 11px; color: var(--muted); }
-    .bar-col.today .bar-label { color: var(--blue); font-weight: 700; }
-    .log-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .log-chip { padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .field-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-    .goal-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .goal-row button { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .goal-row button.active { background: var(--blue-soft); color: var(--blue-dark); border-color: #c9dcfb; }
-    .setting-stack { display: grid; gap: 14px; }
-    .hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
-    .status { margin-top: 10px; font-size: 12px; color: var(--blue); min-height: 1.2em; }
-    .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
-    .divider { height: 1px; background: var(--line); margin: 14px 0; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-row > * { flex: 1; }
-    .info-text { margin: 0; font-size: 14px; line-height: 1.75; color: #44576d; }
-    :root[data-theme="dark"] .info-text { color: #c4d2e2; }
-    .info-text + .info-text { margin-top: 10px; }
-    .dev-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--blue); text-decoration: none; font-weight: 600; font-size: 13px; }
-    .dev-link:hover { text-decoration: underline; }
-    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: #102033; color: #fff; padding: 11px 16px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .2s; font-size: 13px; z-index: 200; box-shadow: 0 8px 20px rgba(0,0,0,.18); max-width: calc(100vw - 32px); text-align: center; }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 860px) {
-      body { overflow: auto; }
-      .app { height: auto; min-height: 100dvh; grid-template-rows: auto auto auto auto; }
-      .summary { grid-template-columns: 1fr 1fr; }
-      .main { grid-template-columns: 1fr; }
-      .progress-card { grid-template-columns: 1fr; gap: 16px; padding: 18px; }
-      .ring-wrap { width: 210px; height: 210px; }
-      .ring-wrap svg { width: 210px; height: 210px; }
-      .panel-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 480px) {
-      .app { padding-left: 12px; padding-right: 12px; gap: 12px; }
-      .brand h1 { font-size: 20px; }
-      .summary { gap: 8px; }
-      .pill { padding: 10px 12px; }
-      .progress-info h2 { font-size: 26px; }
-      .quick-grid { gap: 8px; }
-      .add-btn { padding: 14px 6px; min-height: 76px; }
-      .add-btn strong { font-size: 16px; }
-      .actions-row { grid-template-columns: 1fr; }
-      .panel { padding: 16px; }
-    }
+    :root{--bg:#f4f8fc;--surface:#fff;--surface-2:#f7fafe;--text:#102033;--muted:#6b7c8f;--line:#dbe6f2;--blue:#2f7df6;--blue-dark:#1f66d1;--blue-soft:#eaf2ff;--mint:#1f9d7a;--warn-bg:#fff8e8;--warn-line:#f0dfad;--warn-text:#6a5a1f;--shadow:0 8px 24px rgba(16,32,51,.06);}
+    :root[data-theme="dark"]{--bg:#0f1722;--surface:#151f2c;--surface-2:#192536;--text:#edf4ff;--muted:#9aabbe;--line:#26364a;--blue:#5a9cff;--blue-dark:#7bb0ff;--blue-soft:#1a2c44;--mint:#5fd0ad;--warn-bg:#2a2618;--warn-line:#4a4224;--warn-text:#eadfae;--shadow:0 8px 24px rgba(0,0,0,.2);}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    [hidden]{display:none!important}
+    html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;position:fixed;inset:0;width:100%}
+    .app{height:100dvh;width:100%;max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.8dvh,16px);overflow:hidden}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#4f95ff,#2f7df6);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+    .brand h1{margin:0;font-size:20px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+    .brand p{margin:2px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-actions{display:flex;gap:8px}
+    .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+    .icon-btn:hover{color:var(--text);border-color:#bfd2ea}
+    .center{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.4dvh,14px);padding:2px 0}
+    .ring-wrap{position:relative;width:clamp(170px,34dvh,320px);height:clamp(170px,34dvh,320px);flex:none}
+    .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+    .ring-bg{fill:none;stroke:#e8eff8;stroke-width:13}
+    :root[data-theme="dark"] .ring-bg{stroke:#223247}
+    .ring-fg{fill:none;stroke:var(--blue);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .4s ease}
+    .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .ring-center .pct{font-size:clamp(34px,7dvh,56px);line-height:1;font-weight:800;letter-spacing:-.03em}
+    .ring-center .ml{margin-top:6px;font-size:clamp(11px,1.8dvh,14px);color:var(--muted);font-weight:500}
+    .goal-line{font-size:13px;color:var(--muted);text-align:center;margin:0}
+    .actions{display:grid;gap:clamp(8px,1.4dvh,12px);align-content:end}
+    .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .add-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;padding:clamp(10px,1.8dvh,16px) 8px;font:inherit;cursor:pointer;text-align:center;min-height:clamp(74px,11dvh,100px);box-shadow:var(--shadow)}
+    .add-btn:hover{border-color:#bfd2ea;background:#f7faff}
+    :root[data-theme="dark"] .add-btn:hover{background:#1c2b3f}
+    .add-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .add-btn.primary:hover{background:var(--blue-dark)}
+    .add-btn strong{display:block;font-size:clamp(15px,2.4dvh,18px);font-weight:800}
+    .add-btn span{display:block;margin-top:3px;font-size:11px;opacity:.85}
+    .custom-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+    input[type=number],input[type=text]{width:100%;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}
+    input:focus{outline:2px solid #d8e8ff;border-color:var(--blue)}
+    .btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+    .btn:hover{border-color:#bfd2ea}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .sub-actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .link-btn{background:none;border:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+    .link-btn:hover{color:var(--text)}
+    .overlay{position:fixed;inset:0;background:rgba(16,32,51,.28);display:grid;place-items:center;padding:20px;z-index:100}
+    :root[data-theme="dark"] .overlay{background:rgba(0,0,0,.45)}
+    .panel{width:min(760px,100%);max-height:min(760px,calc(100dvh - 40px));overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
+    .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    .panel-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+    .panel-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+    .close-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;font-size:18px}
+    .panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .subcard{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .subcard h3{margin:0 0 12px;font-size:13px;font-weight:700}
+    .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .mini-stats>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+    .mini-stats strong{display:block;font-size:20px;font-weight:800;color:var(--text)}
+    .mini-stats span{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+    .bars{display:flex;align-items:flex-end;gap:8px;height:160px}
+    .bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center}
+    .bar-track{width:100%;flex:1;background:#edf3fa;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:flex-end}
+    :root[data-theme="dark"] .bar-track{background:#1a2636}
+    .bar-fill{width:100%;min-height:2px;background:#9ec0fb;border-radius:6px 6px 0 0;transition:height .3s ease}
+    .bar-col.today .bar-fill{background:var(--blue)}
+    .bar-label{margin-top:6px;font-size:11px;color:var(--muted)}
+    .bar-col.today .bar-label{color:var(--blue);font-weight:700}
+    .log-list{display:flex;flex-wrap:wrap;gap:8px}
+    .log-chip{padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .field-label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+    .field-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .goal-row{display:flex;gap:8px;flex-wrap:wrap}
+    .goal-row button{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+    .goal-row button.active{background:var(--blue-soft);color:var(--blue-dark);border-color:#c9dcfb}
+    .setting-stack{display:grid;gap:14px}
+    .hint{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+    .status{margin-top:10px;font-size:12px;color:var(--blue);min-height:1.2em}
+    .warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:12px}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap}.btn-row>*{flex:1}
+    .info-text{margin:0;font-size:14px;line-height:1.75;color:#44576d}:root[data-theme="dark"] .info-text{color:#c4d2e2}
+    .info-text+.info-text{margin-top:10px}
+    .dev-link{display:inline-flex;align-items:center;gap:8px;color:#c89a3a;text-decoration:none;font-weight:700;font-size:14px}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#102033;color:#fff;padding:11px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;font-size:13px;z-index:200;box-shadow:0 8px 20px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .drop{font-size:14px;opacity:.22;filter:grayscale(1);transition:.2s}.drop.full{opacity:1;filter:none}
+    @media (max-width:860px){.panel-grid{grid-template-columns:1fr}}
+    @media (max-width:480px){.app{padding-left:12px;padding-right:12px}.quick-grid{gap:8px}.add-btn{min-height:72px}.panel{padding:16px}}
+    @media (max-height:700px){.brand p{display:none}.ring-wrap{width:clamp(150px,30dvh,240px);height:clamp(150px,30dvh,240px)}}
   </style>
 </head>
 <body>
@@ -264,96 +131,58 @@
       </div>
     </header>
 
-    <section class="summary">
-      <div class="pill">
-        <span class="label" id="greeting">Merhaba</span>
-        <span class="value" id="greetingSub">Bugünkü hedefin seni bekliyor.</span>
+    <main class="center">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 240 240">
+          <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
+          <circle class="ring-fg" id="ring" cx="120" cy="120" r="104" stroke-dasharray="653.45" stroke-dashoffset="653.45"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="pct" id="pct">0%</div>
+          <div class="ml" id="mlText">0 / 2000 ml</div>
+        </div>
       </div>
-      <div class="pill accent">
-        <span class="label">Seri</span>
-        <span class="value" id="streakBadge">0 gün seri</span>
-      </div>
-      <div class="pill">
-        <span class="label">Durum</span>
-        <span class="value" id="leftBadge">10 bardak kaldı</span>
-      </div>
-      <div class="pill">
-        <span class="label">Hedef</span>
-        <span class="value" id="goalLabel">Hedef 2000 ml</span>
-      </div>
-    </section>
-
-    <main class="main">
-      <section class="card progress-card">
-        <div class="ring-wrap">
-          <svg width="240" height="240" viewBox="0 0 240 240">
-            <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
-            <circle class="ring-fg" id="ring" cx="120" cy="120" r="104" stroke-dasharray="653.45" stroke-dashoffset="653.45"></circle>
-          </svg>
-          <div class="ring-center">
-            <div class="pct" id="pct">0%</div>
-            <div class="ml" id="mlText">0 / 2000 ml</div>
-          </div>
-        </div>
-        <div class="progress-info">
-          <p class="greeting" id="dateLabelCopy" style="display:none"></p>
-          <h2 id="glasses">0 bardak</h2>
-          <p class="sub" id="remaining">Hedefe 2000 ml kaldı.</p>
-          <div class="badges">
-            <span class="badge blue" id="lastTime">Henüz kayıt yok.</span>
-          </div>
-          <div class="next-reminder">
-            <strong>Hatırlatma</strong>
-            <div id="nextReminder" style="margin-top:4px;">Sonraki hatırlatma hesaplanıyor...</div>
-          </div>
-          <div class="drops" id="drops" aria-label="Günlük bardak takibi" style="margin-top:16px; display:flex; flex-wrap:wrap; gap:6px;"></div>
-        </div>
-      </section>
-
-      <section class="card action-card">
-        <h3>Hızlı ekle</h3>
-        <p class="sub">Tek dokunuşla su kaydı</p>
-        <div class="quick-grid">
-          <button class="add-btn primary" data-add="200">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M7 4h10"/><path d="M8 4l1 16h6l1-16"/><path d="M9 9h6"/></svg>
-            <strong>+200 ml</strong><span>1 bardak</span>
-          </button>
-          <button class="add-btn" data-add="500">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M10 3h4"/><path d="M10 3v3l-2 2v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-2V3"/><path d="M9 12h6"/></svg>
-            <strong>+500 ml</strong><span>Küçük şişe</span>
-          </button>
-          <button class="add-btn" data-add="1000">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 6px; display:block; opacity:.9;"><path d="M9 2h6"/><path d="M9 2v2l-2 2v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6l-2-2V2"/><path d="M8 11h8"/><path d="M9 15h6"/></svg>
-            <strong>+1000 ml</strong><span>Büyük şişe</span>
-          </button>
-        </div>
-        <div class="custom-row">
-          <input type="number" id="customMl" min="1" max="3000" placeholder="Özel miktar (ml) — örn. 750" inputmode="numeric">
-          <button class="btn" id="addCustom">Ekle</button>
-        </div>
-        <div class="actions-row">
-          <button class="btn" id="undo">Geri al</button>
-          <button class="btn" id="reset">Günü sıfırla</button>
-        </div>
-        <div class="status-line">
-          <span id="notifyStatus">Bildirim durumu kontrol ediliyor...</span>
-        </div>
-      </section>
+      <p class="goal-line" id="goalLabel">Hedef 2000 ml</p>
     </main>
 
-    <div class="footer-note">
-      <a href="https://fatihpatir.github.io/web/" target="_blank" rel="noopener" style="color:#c89a3a; font-weight:600; letter-spacing:.02em;">Fatih PATIR</a>
-    </div>
+    <section class="actions">
+      <div class="quick-grid">
+        <button class="add-btn primary" data-add="200">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 5px; display:block; opacity:.9;"><path d="M7 4h10"/><path d="M8 4l1 16h6l1-16"/><path d="M9 9h6"/></svg>
+          <strong>+200 ml</strong><span>1 bardak</span>
+        </button>
+        <button class="add-btn" data-add="500">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 5px; display:block; opacity:.9;"><path d="M10 3h4"/><path d="M10 3v3l-2 2v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-2V3"/><path d="M9 12h6"/></svg>
+          <strong>+500 ml</strong><span>Küçük şişe</span>
+        </button>
+        <button class="add-btn" data-add="1000">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 auto 5px; display:block; opacity:.9;"><path d="M9 2h6"/><path d="M9 2v2l-2 2v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6l-2-2V2"/><path d="M8 11h8"/><path d="M9 15h6"/></svg>
+          <strong>+1000 ml</strong><span>Büyük şişe</span>
+        </button>
+      </div>
+      <div class="custom-row">
+        <input type="number" id="customMl" min="1" max="3000" placeholder="Özel miktar (ml) — örn. 750" inputmode="numeric">
+        <button class="btn" id="addCustom">Ekle</button>
+      </div>
+      <div class="sub-actions">
+        <button class="link-btn" id="undo">Geri al</button>
+        <span class="tiny" id="glasses">0 bardak</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden holders for JS compatibility -->
+  <div style="display:none">
+    <span id="remaining"></span><span id="lastTime"></span><span id="drops"></span>
+    <span id="greeting"></span><span id="greetingSub"></span><span id="streakBadge"></span>
+    <span id="leftBadge"></span><span id="nextReminder"></span><span id="notifyStatus"></span>
   </div>
 
   <!-- Hafta panel -->
   <div id="panelWeek" class="overlay" hidden>
     <div class="panel">
       <div class="panel-head">
-        <div>
-          <h2>Haftalık özet</h2>
-          <p>Son 7 günün su takibi</p>
-        </div>
+        <div><h2>Haftalık özet</h2><p>Son 7 günün su takibi</p></div>
         <button id="closeWeek" class="close-btn" aria-label="Kapat">×</button>
       </div>
       <div class="panel-grid">
@@ -369,7 +198,7 @@
         <div class="subcard">
           <h3>Bugünün kayıtları</h3>
           <div class="log-list" id="logList"></div>
-          <p class="hint">Eklediğin her bardak burada görünür. Yanlış ekleme olursa ana ekrandan “Geri al” kullan.</p>
+          <p class="hint">Yanlış kayıt olursa ana ekrandan “Geri al” kullan.</p>
         </div>
       </div>
     </div>
@@ -379,10 +208,7 @@
   <div id="panelSettings" class="overlay" hidden>
     <div class="panel">
       <div class="panel-head">
-        <div>
-          <h2>Ayarlar</h2>
-          <p>Kişisel ayarlar ve hatırlatmalar</p>
-        </div>
+        <div><h2>Ayarlar</h2><p>Kişisel ayarlar ve hatırlatmalar</p></div>
         <button id="closeSettings" class="close-btn" aria-label="Kapat">×</button>
       </div>
       <div class="panel-grid">
@@ -415,21 +241,25 @@
               <button class="btn" id="soundBtn">Ses: açık</button>
               <button class="btn" id="themeBtn">Tema: koyu</button>
             </div>
+            <div class="btn-row">
+              <button class="btn" id="reset">Günü sıfırla</button>
+            </div>
           </div>
         </div>
-
         <div class="subcard">
           <h3>Hatırlatmalar</h3>
           <div class="warn" id="iosWarn" hidden>
             <strong>iPhone için:</strong> Safari’de <em>Paylaş &gt; Ana Ekrana Ekle</em> ile kur, sonra ana ekrandaki simgeden açıp bildirimi aç.
           </div>
           <p class="hint" style="margin-top:0;">Uygulama açıkken 09:00–22:00 arası her saat başı yerel hatırlatma çalışır. Arka plan bildirimi için izin gerekir.</p>
+          <p class="hint" id="nextReminderSettings" style="margin-top:10px;"></p>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn primary" id="notifyBtn">Bildirimleri aç</button>
             <button class="btn" id="testNotifyBtn">Test bildirimi</button>
           </div>
-          <p class="hint" id="nextReminderSettings" style="margin-top:10px;"></p>
-          <div class="install-row" style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <div class="status" id="notifyStatusSettings">Bildirim durumu kontrol ediliyor...</div>
+          <div class="divider"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <a class="btn" id="icsBtn" href="./suic-hatirlatici.ics" download="suic-hatirlatici.ics" style="text-align:center; text-decoration:none;">Takvime ekle (.ics)</a>
             <button class="btn" id="installHelpBtn" type="button">Takvim kurulumu</button>
           </div>
@@ -446,15 +276,12 @@
   <div id="infoSection" class="overlay" hidden>
     <div class="panel" style="max-width:720px;">
       <div class="panel-head">
-        <div>
-          <h2>Su İç hakkında</h2>
-          <p>Küçük alışkanlık, gerçek fayda</p>
-        </div>
+        <div><h2>Su İç hakkında</h2><p>Küçük alışkanlık, gerçek fayda</p></div>
         <button id="closeInfo" class="close-btn" aria-label="Kapat">×</button>
       </div>
       <p class="info-text">Su, gün içindeki enerjini, odaklanmanı ve genel zindeliğini destekler. Çoğu zaman su içmemek susamaktan değil, unutulmaktan olur. Su İç, bunu görünür ve kolay hale getirmek için tasarlandı.</p>
       <p class="info-text"><strong>Ne işe yarar?</strong> Günlük su hedefini belirler, içtiğin her bardağı kaydedersin, ilerlemeni görürsün ve 09:00–22:00 arasında hatırlatma alırsın.</p>
-      <p class="info-text"><strong>Nasıl kullanılır?</strong> Ana ekrandan <strong>+200 / +300 / +500 ml</strong> butonlarıyla su ekle. Yanlış kayıt olursa <strong>Geri al</strong> kullan. Ayarlar’dan adını, hedefini ve bildirim tercihlerini düzenle. Üstteki grafik simgesinden son 7 günü kontrol et.</p>
+      <p class="info-text"><strong>Nasıl kullanılır?</strong> Ana ekrandan <strong>+200 / +500 / +1000 ml</strong> butonlarıyla su ekle. Yanlış kayıt olursa <strong>Geri al</strong> kullan. Ayarlar’dan adını, hedefini ve bildirim tercihlerini düzenle. Üstteki grafik simgesinden son 7 günü kontrol et.</p>
       <p class="info-text">Düzenli su içmek için mükemmel olmak gerekmez; önemli olan gün içinde küçük adımlarla devam etmek.</p>
       <div style="margin-top:28px; padding-top:16px; border-top:1px solid var(--line); text-align:center;">
         <a class="dev-link" href="https://fatihpatir.github.io/web/" target="_blank" rel="noopener" style="justify-content:center; margin-top:0; color:#c89a3a; font-weight:700; letter-spacing:.03em; font-size:14px;">Fatih PATIR</a>
@@ -786,7 +613,7 @@
       }
     } catch (err) {
       console.error("OneSignal init:", err);
-      $("notifyStatus").textContent = "Bildirim servisi şu an hazır değil; biraz bekleyip 🔔 butonuna tekrar bas.";
+      $("notifyStatus").textContent = "Bildirim servisi şu an hazır değil; const ns=$("notifyStatusSettings"); if(ns) ns.textContent=$("notifyStatus").textContent; biraz bekleyip 🔔 butonuna tekrar bas.";
     }
   }
 
@@ -794,7 +621,7 @@
 
   async function updateNotifyStatus() {
     if (!appId) {
-      $("notifyStatus").textContent = "OneSignal App ID henüz girilmedi (config.js). Takvime Ekle şimdi çalışır.";
+      $("notifyStatus").textContent = "OneSignal App ID henüz girilmedi (config.js). Takvime Ekle şimdi çalışır."; const ns=$("notifyStatusSettings"); if(ns) ns.textContent=$("notifyStatus").textContent;
       return;
     }
     if (!osReady || !osInstance) return;
@@ -803,11 +630,11 @@
       if (!osInstance.Notifications.isPushSupported()) {
         $("notifyStatus").textContent = isIOS
           ? "iPhone'da önce Ana Ekrana Ekle → ikonu aç → Bildirimleri Aç."
-          : "Bu tarayıcı web push desteklemiyor.";
+          : "Bu tarayıcı web push desteklemiyor."; const ns=$("notifyStatusSettings"); if(ns) ns.textContent=$("notifyStatus").textContent;
       } else {
         $("notifyStatus").textContent = sub.optedIn
           ? "✅ Bildirimler açık! Uygulama açıkken 09:00–22:00 arası her saat başı hatırlatılır. (Arka plan push zamanı OneSignal panelinden yönetilir.)"
-          : "Bildirimler kapalı. Açmak için yukarıdaki butona dokun.";
+          : "Bildirimler kapalı. Açmak için yukarıdaki butona dokun."; const ns=$("notifyStatusSettings"); if(ns) ns.textContent=$("notifyStatus").textContent;
       }
     } catch {}
   }
