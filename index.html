@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Su İç — Günlük Su Takibi</title>
   <meta name="description" content="Günlük su içme takibi ve saatlik hatırlatma.">
   <meta name="theme-color" content="#f4f8fc" id="metaThemeColor">
@@ -23,7 +23,7 @@
     :root[data-theme="dark"]{--bg:#0f1722;--surface:#151f2c;--surface-2:#192536;--text:#edf4ff;--muted:#9aabbe;--line:#26364a;--blue:#5a9cff;--blue-dark:#7bb0ff;--blue-soft:#1a2c44;--mint:#5fd0ad;--warn-bg:#2a2618;--warn-line:#4a4224;--warn-text:#eadfae;--shadow:0 8px 24px rgba(0,0,0,.2);}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     [hidden]{display:none!important}
-    html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+    html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
     body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;position:fixed;inset:0;width:100%}
     .app{height:100dvh;width:100%;max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.8dvh,16px);overflow:hidden}
     .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
