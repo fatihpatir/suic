@@ -1,0 +1,53 @@
+name: Su Ic Hatirlatici
+
+on:
+  schedule:
+    # 09:00-22:00 TRT (UTC+3) = 06:00-19:00 UTC
+    - cron: "0 6-19 * * *"
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send OneSignal reminder
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: 74b49317-3780-4212-b37f-cfdf277411ba
+        run: |
+          set -euo pipefail
+          HOUR_TR=$(TZ=Europe/Istanbul date +%H)
+          case "$HOUR_TR" in
+            09) MSG="Güne bir bardak suyla başla. ☀️";;
+            10) MSG="Küçük bir mola: bir bardak su iç.";;
+            11) MSG="Enerjini taze tut, su içmeyi unutma.";;
+            12) MSG="Öğle vakti: bir bardak su iyi gider.";;
+            13) MSG="Günün yorgunluğuna iyi gelir: bir bardak su iç.";;
+            14) MSG="Bir bardak su, odaklanmana yardımcı olur.";;
+            15) MSG="Kısa bir ara ver ve suyunu iç.";;
+            16) MSG="Akşamüstü hatırlatması: su içmeyi unutma.";;
+            17) MSG="Bir bardak suyla kendine iyi bak.";;
+            18) MSG="Akşam öncesi son bardaklardan biri: su iç.";;
+            19) MSG="Günü dengede kapat: bir bardak su iç.";;
+            20) MSG="Geceye rahat gir: bir bardak su iç.";;
+            21) MSG="Gün bitmeden son hatırlatma: bir bardak su.";;
+            22) MSG="Uyumadan önce bir yudum su iyi gelir.";;
+            *)  echo "Saat $HOUR_TR TRT, hatırlatma aralığı dışında (09-22). Atlandı."; exit 0;;
+          esac
+
+          curl -sS -X POST "https://api.onesignal.com/notifications" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -H "Authorization: Key ${ONESIGNAL_REST_API_KEY}" \
+            -d @- <<JSON
+          {
+            "app_id": "${ONESIGNAL_APP_ID}",
+            "included_segments": ["Total Users"],
+            "target_channel": "push",
+            "headings": {"en": "💧 Time to Drink Water", "tr": "💧 Su İçme Vakti"},
+            "contents": {"en": "Time for a glass of water.", "tr": "${MSG}"},
+            "url": "https://fatihpatir.github.io/suic/",
+            "web_push_topic": "suic-hourly-reminder",
+            "collapse_id": "suic-hourly-reminder",
+            "priority": 10
+          }
+          JSON
